@@ -17,10 +17,13 @@
 
 #define QUIT_COMMAND "quit"
 #define RETRY_DELAY_MS 5000
+#define START_WAIT_MS 500  // time between connection attempts after opening the graphics
+#define START_ATTEMPTS 20  // 20 * 0.5 = up to 10 seconds for the graphics to open
 
 void playWithGraphics(Game& game, Pipe& pipe);
 #ifdef _WIN32
 void playInConsole(Game& game);
+bool openGraphics();
 #endif
 
 int main()
@@ -30,6 +33,17 @@ int main()
 	bool isConnected = pipe.connect(); // always true on Linux
 
 #ifdef _WIN32
+	// The graphics are not open yet - open them ourselves and wait until they're ready
+	if (!isConnected && openGraphics())
+	{
+		std::cout << "Opening chessGraphics.exe..." << std::endl;
+		for (int i = 0; i < START_ATTEMPTS && !isConnected; i++)
+		{
+			std::this_thread::sleep_for(std::chrono::milliseconds(START_WAIT_MS));
+			isConnected = pipe.connect();
+		}
+	}
+
 	std::string answer;
 	while (!isConnected)
 	{
@@ -96,6 +110,39 @@ void playWithGraphics(Game& game, Pipe& pipe)
 }
 
 #ifdef _WIN32
+/*
+	Starts chessGraphics.exe. From Visual Studio the program runs in the project folder,
+	where the graphics are. Running Chess.exe straight from x64\Debug, they're two folders up.
+	input: none
+	output: true if the graphics were started
+*/
+bool openGraphics()
+{
+	// The folders to look in - the graphics also run from their own folder
+	const char* folders[] = { ".\\", "..\\..\\", "..\\" };
+
+	for (const char* folder : folders)
+	{
+		std::string path = std::string(folder) + "chessGraphics.exe";
+		if (GetFileAttributesA(path.c_str()) == INVALID_FILE_ATTRIBUTES)
+		{
+			continue; // not in this folder
+		}
+
+		STARTUPINFOA startup = { sizeof(startup) };
+		PROCESS_INFORMATION process = { 0 };
+		if (CreateProcessA(path.c_str(), NULL, NULL, NULL, FALSE, 0, NULL, folder, &startup, &process))
+		{
+			// We don't wait for it, so the handles are not needed
+			CloseHandle(process.hProcess);
+			CloseHandle(process.hThread);
+			return true;
+		}
+	}
+
+	return false;
+}
+
 /*
 	Playing without the Frontend - what we used to check the code before
 	the graphics were connected (the guidelines recommend to start in the console).
