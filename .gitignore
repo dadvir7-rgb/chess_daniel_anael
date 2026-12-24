@@ -1,0 +1,16 @@
+# Visual Studio - build output and per-user files
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.user
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.ipch
+*.log
+*.tlog
+*.VC.db
+*.VC.opendb
