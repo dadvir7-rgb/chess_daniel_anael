@@ -3,12 +3,12 @@
 Chess project in C++ (Backend). The graphics (`chessGraphics.exe`, written in C#) talk to our code through a named pipe (`Pipe.h`).
 
 ## Running
-1. **First** run `Ex7-8Files/chessGraphics.exe` (double click) - the board window opens.
-2. Then open `Ex7-8Files/Chess.sln` in Visual Studio 2022 and run it (Ctrl+F5).
-3. Play in the graphics window - every move and its answer code are also printed in the console.
+Open `Ex7-8Files/Chess.sln` in Visual Studio 2022 and run it (Ctrl+F5).
+If `chessGraphics.exe` is not open yet, the program opens it by itself and connects to it.
+Every move and its answer code are also printed in the console.
 
-If `Chess.exe` was started before the graphics, it can't connect and asks in the console:
-`0` try again (open the graphics and then type 0), `1` exit, `2` play in the console (moves like `e2e4`, `quit` to exit).
+If it still can't connect, it asks in the console:
+`0` try again, `1` exit, `2` play in the console (moves like `e2e4`, `quit` to exit).
 
 ## Structure
 | File | Role |
