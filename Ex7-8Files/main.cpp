@@ -112,12 +112,6 @@ void playInConsole(Game& game)
 	{
 		std::cout << game.handleMove(move) << std::endl;
 		game.printBoard();
-
-		if (game.isOver())
-		{
-			std::cout << "Checkmate!" << std::endl;
-			return;
-		}
 		std::cout << "Move (e.g. e2e4, quit to exit): ";
 	}
 }

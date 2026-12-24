@@ -3,7 +3,6 @@
 #include "Piece.h"
 
 #define BOARD_SIZE 8 // squares in every row and column
-#define NO_SQUARE -1 // used when there is no en passant square
 
 /*
 	The board owns all the pieces (has-a): it creates them, moves them and deletes them.
@@ -29,8 +28,8 @@ public:
 	Piece* getPiece(int x, int y) const;
 
 	/*
-		Real move: moves a piece, eats (deletes) whatever is in the target
-		and marks the piece as moved. Doesn't check anything.
+		Real move: moves a piece and eats (deletes) whatever is in the target.
+		Doesn't check anything.
 		input: source square (must have a piece) and target square, both inside the board
 	*/
 	void movePiece(int srcX, int srcY, int dstX, int dstY);
@@ -42,9 +41,6 @@ public:
 	*/
 	Piece* takePiece(int x, int y);
 	void putPiece(Piece* piece, int x, int y);
-
-	// Replaces a pawn that reached the last row with a queen of the same color
-	void promote(int x, int y);
 
 	/*
 		input: two squares on the same row, column or diagonal
@@ -58,10 +54,6 @@ public:
 	// output: true if the king of the given color is attacked right now
 	bool isInCheck(bool white) const;
 
-	// En passant - the square a pawn just skipped when it moved two squares
-	void setEnPassant(int x, int y);
-	bool isEnPassant(int x, int y) const;
-
 	// output: the 64 letters of the board in the protocol format
 	std::string toString() const;
 
@@ -73,8 +65,6 @@ public:
 
 private:
 	Piece* _squares[BOARD_SIZE][BOARD_SIZE]; // [y][x], nullptr = empty square
-	int _enPassantX;                         // NO_SQUARE if the last move wasn't a double pawn step
-	int _enPassantY;
 
 	/*
 		Factory - turns a protocol letter into the right piece object.

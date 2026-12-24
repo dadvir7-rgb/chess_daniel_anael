@@ -3,18 +3,19 @@
 Chess project in C++ (Backend). The graphics (`chessGraphics.exe`, written in C#) talk to our code through a named pipe (`Pipe.h`).
 
 ## Running
-1. Run `Ex7-8Files/chessGraphics.exe`.
-2. Open `Ex7-8Files/Chess.sln` in Visual Studio 2022 and run it (Ctrl+F5).
-3. Play in the graphics window.
+1. **First** run `Ex7-8Files/chessGraphics.exe` (double click) - the board window opens.
+2. Then open `Ex7-8Files/Chess.sln` in Visual Studio 2022 and run it (Ctrl+F5).
+3. Play in the graphics window - every move and its answer code are also printed in the console.
 
-Without the graphics the program asks what to do: `0` try again, `1` exit, `2` play in the console (type moves like `e2e4`, `quit` to exit).
+If `Chess.exe` was started before the graphics, it can't connect and asks in the console:
+`0` try again (open the graphics and then type 0), `1` exit, `2` play in the console (moves like `e2e4`, `quit` to exit).
 
 ## Structure
 | File | Role |
 |------|------|
 | `uml.png` | Class diagram |
 | `main.cpp` | Connects to the graphics, passes the moves to `Game` and sends back the answer code |
-| `Game` | Whose turn it is, all the checks of a move (codes 0-8), check and checkmate |
+| `Game` | Whose turn it is, all the checks of a move (codes 0-7), check |
 | `Board` | Owns the 64 squares and the pieces, path checks, "is this square attacked" |
 | `Piece` | Abstract base class - every piece implements `isValidMove` |
 | `Rook`, `Knight`, `Bishop`, `Queen`, `King`, `Pawn` | The movement rules of each piece |
@@ -31,16 +32,10 @@ Without the graphics the program asks what to do: `0` try again, `1` exit, `2` p
 | 5 | Square outside the board / wrong format |
 | 6 | The piece can't move like that |
 | 7 | Source and target are the same square |
-| 8 | Checkmate |
 
 ## What works
-- [x] All the pieces move and eat correctly
-- [x] Check, and a player can't put himself in check
-- [x] Checkmate (bonus)
-- [x] Castling (bonus) - type the king's move (e1g1); the backend moves the rook too
-- [x] En passant (bonus)
-- [x] Promotion to a queen (bonus) - not supported by the graphics
+- [x] All the pieces move and eat correctly (the pawn: one step, two from the start, eats diagonally)
+- [x] Check (code 1), and a player can't put himself in check (code 4)
 - [x] On Linux (GitHub tests) only the answer codes are printed
 
-> The graphics only move the piece from the source to the target, so after castling / en passant / promotion
-> the screen may not show the rook, the eaten pawn or the new queen. The backend keeps the real board.
+The bonuses (checkmate, castling, en passant, promotion) are not part of this version.

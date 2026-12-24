@@ -17,7 +17,7 @@ Pawn::Pawn(char type, int x, int y) : Piece(type, x, y)
 	The three kinds of pawn moves:
 	1. One square forward - only to an empty square.
 	2. Two squares forward - only from the starting row, and both squares are empty.
-	3. One square diagonally forward - only to eat (an enemy piece, or en passant).
+	3. One square diagonally forward - only to eat an enemy piece.
 	input: target square and the board
 	output: true if the pawn can move there
 */
@@ -44,7 +44,7 @@ bool Pawn::isValidMove(int x, int y, const Board& board) const
 	// Diagonal - must eat something
 	if (canAttack(x, y, board))
 	{
-		return !targetEmpty || board.isEnPassant(x, y);
+		return !targetEmpty;
 	}
 
 	return false;

@@ -18,8 +18,7 @@ enum MoveCode : char
 	SELF_CHECK = '4',           // after the move the current player would be in check
 	INVALID_INDEX = '5',        // not in the "e2e4" format, or a square outside the board
 	ILLEGAL_MOVE = '6',         // the piece can't move like that
-	SAME_SQUARE = '7',          // the source and the target are the same square
-	CHECKMATE = '8'             // legal move, and it's checkmate - the game is over
+	SAME_SQUARE = '7'           // the source and the target are the same square
 };
 
 /*
@@ -46,16 +45,12 @@ public:
 	// output: the board in the protocol format - 64 squares + whose turn it is
 	std::string getBoardString() const;
 
-	// output: true after a checkmate
-	bool isOver() const;
-
 	// Prints the board to the console (for debugging)
 	void printBoard() const;
 
 private:
 	Board _board;      // the squares and the pieces
 	bool _isWhiteTurn; // true = white plays now, false = black
-	bool _isOver;      // true after a checkmate
 
 	/*
 		All the checks of a move, without making it.
@@ -67,15 +62,6 @@ private:
 
 	// output: true if after this move the king of the current player is in check
 	bool leavesKingInCheck(int srcX, int srcY, int dstX, int dstY);
-
-	// Makes a move that passed all the checks (including castling, en passant, promotion)
-	void makeMove(int srcX, int srcY, int dstX, int dstY);
-
-	// output: true if the current player has at least one legal move
-	bool hasLegalMove();
-
-	// output: true if the move is a pawn eating en passant
-	bool isEnPassantMove(int srcX, int srcY, int dstX, int dstY) const;
 
 	/*
 		Converts a square like "e2" to board coordinates.

@@ -8,7 +8,7 @@
 */
 Piece::Piece(char type, int x, int y) :
 	_type(type), _isWhite(std::isupper(static_cast<unsigned char>(type)) != 0),
-	_x(x), _y(y), _hasMoved(false)
+	_x(x), _y(y)
 {
 }
 
@@ -53,15 +53,6 @@ int Piece::getY() const
 }
 
 /*
-	input: none
-	output: true if the piece made at least one real move
-*/
-bool Piece::hasMoved() const
-{
-	return _hasMoved;
-}
-
-/*
 	Updates the square saved in the piece. It does not change the board itself,
 	so only Board should call it (otherwise the two would not match).
 	input: the new column and row
@@ -71,17 +62,6 @@ void Piece::setPosition(int x, int y)
 {
 	_x = x;
 	_y = y;
-}
-
-/*
-	Marks that the piece moved. Separate from setPosition, because Game also
-	moves pieces just to check "what if" (and then moves them back).
-	input: none
-	output: none
-*/
-void Piece::setMoved()
-{
-	_hasMoved = true;
 }
 
 /*

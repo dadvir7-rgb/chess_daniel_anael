@@ -14,7 +14,7 @@
 	Constructor - builds the board from a string and creates all the pieces.
 	input: 64 letters, row after row, from a8 to h1
 */
-Board::Board(const std::string& layout) : _enPassantX(NO_SQUARE), _enPassantY(NO_SQUARE)
+Board::Board(const std::string& layout)
 {
 	for (int y = 0; y < BOARD_SIZE; y++)
 	{
@@ -61,8 +61,6 @@ void Board::movePiece(int srcX, int srcY, int dstX, int dstY)
 
 	delete takePiece(dstX, dstY); // the eaten piece (or nothing)
 	putPiece(piece, dstX, dstY);
-
-	piece->setMoved();
 }
 
 /*
@@ -89,22 +87,6 @@ void Board::putPiece(Piece* piece, int x, int y)
 	{
 		piece->setPosition(x, y); // the piece also saves its own square
 	}
-}
-
-/*
-	Promotion - we always choose a queen (the strongest piece).
-	Note: the Frontend doesn't support it, so there the pawn will still look like a pawn.
-	input: the square of the pawn
-	output: none
-*/
-void Board::promote(int x, int y)
-{
-	Piece* pawn = takePiece(x, y);
-	char queenType = pawn->isWhite() ? 'Q' : 'q';
-
-	delete pawn;
-	_squares[y][x] = new Queen(queenType, x, y);
-	_squares[y][x]->setMoved();
 }
 
 /*
@@ -182,27 +164,6 @@ bool Board::isInCheck(bool white) const
 	}
 
 	return false;
-}
-
-/*
-	Saves the square a pawn skipped. Every move overwrites it, so en passant
-	is possible only right after the double step.
-	input: the square, or NO_SQUARE, NO_SQUARE to clear it
-	output: none
-*/
-void Board::setEnPassant(int x, int y)
-{
-	_enPassantX = x;
-	_enPassantY = y;
-}
-
-/*
-	input: a square
-	output: true if a pawn can eat en passant by moving to this square
-*/
-bool Board::isEnPassant(int x, int y) const
-{
-	return x == _enPassantX && y == _enPassantY;
 }
 
 /*

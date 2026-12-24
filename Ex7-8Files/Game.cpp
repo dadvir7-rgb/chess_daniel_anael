@@ -1,6 +1,4 @@
 #include "Game.h"
-#include <cstdlib>
-#include <cctype>
 
 #define MOVE_LENGTH 4 // source square + target square, for example "e2e4"
 
@@ -10,8 +8,7 @@
 */
 Game::Game(const std::string& layout) :
 	_board(layout.substr(0, BOARD_SIZE * BOARD_SIZE)),
-	_isWhiteTurn(layout[BOARD_SIZE * BOARD_SIZE] == '0'),
-	_isOver(false)
+	_isWhiteTurn(layout[BOARD_SIZE * BOARD_SIZE] == '0')
 {
 }
 
@@ -20,7 +17,7 @@ Game::Game(const std::string& layout) :
 	1. turns "e2e4" into coordinates (code 5 if it can't)
 	2. runs all the checks (codes 2, 3, 4, 6, 7)
 	3. makes the move and passes the turn
-	4. checks if the other player is now in check (1) or checkmate (8)
+	4. checks if the other player is now in check (1)
 	input: the move, for example "e2e4"
 	output: answer code from MoveCode
 */
@@ -43,22 +40,11 @@ char Game::handleMove(const std::string& move)
 		return code;
 	}
 
-	makeMove(srcX, srcY, dstX, dstY);
+	_board.movePiece(srcX, srcY, dstX, dstY);
 	_isWhiteTurn = !_isWhiteTurn;
 
 	// Now _isWhiteTurn is the other player - is their king attacked?
-	if (_board.isInCheck(_isWhiteTurn))
-	{
-		// In check and no move saves the king = checkmate
-		if (!hasLegalMove())
-		{
-			_isOver = true;
-			return CHECKMATE;
-		}
-		return CHECK;
-	}
-
-	return VALID;
+	return _board.isInCheck(_isWhiteTurn) ? CHECK : VALID;
 }
 
 /*
@@ -112,11 +98,7 @@ char Game::checkMove(int srcX, int srcY, int dstX, int dstY)
 */
 bool Game::leavesKingInCheck(int srcX, int srcY, int dstX, int dstY)
 {
-	// In en passant the eaten pawn is not on the target, it's next to the source
-	int eatenX = dstX;
-	int eatenY = isEnPassantMove(srcX, srcY, dstX, dstY) ? srcY : dstY;
-
-	Piece* eaten = _board.takePiece(eatenX, eatenY);
+	Piece* eaten = _board.takePiece(dstX, dstY);
 	Piece* piece = _board.takePiece(srcX, srcY);
 	_board.putPiece(piece, dstX, dstY);
 
@@ -125,100 +107,9 @@ bool Game::leavesKingInCheck(int srcX, int srcY, int dstX, int dstY)
 	// Back to how it was
 	_board.takePiece(dstX, dstY);
 	_board.putPiece(piece, srcX, srcY);
-	_board.putPiece(eaten, eatenX, eatenY);
+	_board.putPiece(eaten, dstX, dstY);
 
 	return inCheck;
-}
-
-/*
-	Makes the move on the board. Most moves are just movePiece, but there are 3 special ones:
-	castling (the rook moves too), en passant (the eaten pawn is not on the target)
-	and promotion (a pawn on the last row becomes a queen).
-	input: a legal move
-	output: none
-*/
-void Game::makeMove(int srcX, int srcY, int dstX, int dstY)
-{
-	char type = static_cast<char>(std::tolower(static_cast<unsigned char>(_board.getPiece(srcX, srcY)->getType())));
-
-	if (isEnPassantMove(srcX, srcY, dstX, dstY))
-	{
-		delete _board.takePiece(dstX, srcY);
-	}
-
-	// Castling - the king moves two squares and the rook jumps to the other side of it
-	if (type == 'k' && std::abs(dstX - srcX) == 2)
-	{
-		int rookX = (dstX > srcX) ? BOARD_SIZE - 1 : 0;
-		int newRookX = (srcX + dstX) / 2; // the square the king passed over
-		_board.movePiece(rookX, srcY, newRookX, srcY);
-	}
-
-	_board.movePiece(srcX, srcY, dstX, dstY);
-
-	// A pawn that moved two squares can be eaten en passant, but only in the next move
-	if (type == 'p' && std::abs(dstY - srcY) == 2)
-	{
-		_board.setEnPassant(srcX, (srcY + dstY) / 2);
-	}
-	else
-	{
-		_board.setEnPassant(NO_SQUARE, NO_SQUARE);
-	}
-
-	if (type == 'p' && (dstY == 0 || dstY == BOARD_SIZE - 1))
-	{
-		_board.promote(dstX, dstY);
-	}
-}
-
-/*
-	Tries every piece of the current player to every square of the board.
-	64 * 64 checks at most - small enough for a chess board.
-	input: none
-	output: true as soon as one legal move is found
-*/
-bool Game::hasLegalMove()
-{
-	for (int srcY = 0; srcY < BOARD_SIZE; srcY++)
-	{
-		for (int srcX = 0; srcX < BOARD_SIZE; srcX++)
-		{
-			Piece* piece = _board.getPiece(srcX, srcY);
-			if (piece == nullptr || piece->isWhite() != _isWhiteTurn)
-			{
-				continue;
-			}
-
-			for (int dstY = 0; dstY < BOARD_SIZE; dstY++)
-			{
-				for (int dstX = 0; dstX < BOARD_SIZE; dstX++)
-				{
-					if (checkMove(srcX, srcY, dstX, dstY) == VALID)
-					{
-						return true;
-					}
-				}
-			}
-		}
-	}
-
-	return false;
-}
-
-/*
-	A pawn that moves diagonally to an empty square can only be eating en passant
-	(Pawn::isValidMove doesn't allow it in any other case).
-	input: a move
-	output: true if it's en passant
-*/
-bool Game::isEnPassantMove(int srcX, int srcY, int dstX, int dstY) const
-{
-	Piece* piece = _board.getPiece(srcX, srcY);
-
-	return piece != nullptr &&
-		std::tolower(static_cast<unsigned char>(piece->getType())) == 'p' &&
-		srcX != dstX && _board.getPiece(dstX, dstY) == nullptr;
 }
 
 /*
@@ -229,15 +120,6 @@ bool Game::isEnPassantMove(int srcX, int srcY, int dstX, int dstY) const
 std::string Game::getBoardString() const
 {
 	return _board.toString() + (_isWhiteTurn ? '0' : '1');
-}
-
-/*
-	input: none
-	output: true if the game ended with checkmate
-*/
-bool Game::isOver() const
-{
-	return _isOver;
 }
 
 /*

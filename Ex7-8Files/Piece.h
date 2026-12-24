@@ -27,13 +27,9 @@ public:
 	int getX() const;
 	// output: the row of the piece (0-7)
 	int getY() const;
-	// output: true if the piece already moved in this game (needed for castling)
-	bool hasMoved() const;
 
 	// Updates the piece after the board put it on a new square
 	void setPosition(int x, int y);
-	// Called by the board after a real move (not after a "what if" check)
-	void setMoved();
 
 	/*
 		Checks only the piece's own movement rules (for example: rook = straight line).
@@ -47,8 +43,7 @@ public:
 	/*
 		Checks if the piece threatens a square (used to find check).
 		For most pieces it is exactly the same as a move, so this is the default.
-		Pawn and King override it (pawn moves forward but eats diagonally,
-		and the king's castling is not an attack).
+		Pawn overrides it, because a pawn moves forward but eats diagonally.
 		input: the square and the board
 		output: true if the piece attacks the square
 	*/
@@ -59,5 +54,4 @@ protected:
 	bool _isWhite;  // set once in the constructor, according to _type
 	int _x;         // column, 0-7
 	int _y;         // row, 0-7
-	bool _hasMoved; // false until the first real move
 };

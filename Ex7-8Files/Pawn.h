@@ -13,8 +13,7 @@ public:
 	Pawn(char type, int x, int y);
 
 	/*
-		One square forward, two from the starting row, or one diagonal to eat
-		(including en passant).
+		One square forward, two from the starting row, or one diagonal to eat.
 		input: target square and the board
 		output: true if the pawn can move there
 	*/
