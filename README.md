@@ -15,7 +15,7 @@ If it still can't connect, it asks in the console:
 |------|------|
 | `uml.png` | Class diagram |
 | `main.cpp` | Connects to the graphics, passes the moves to `Game` and sends back the answer code |
-| `Game` | Whose turn it is, all the checks of a move (codes 0-7), check |
+| `Game` | Whose turn it is, all the checks of a move (codes 0-7), check and checkmate |
 | `Board` | Owns the 64 squares and the pieces, path checks, "is this square attacked" |
 | `Piece` | Abstract base class - every piece implements `isValidMove` |
 | `Rook`, `Knight`, `Bishop`, `Queen`, `King`, `Pawn` | The movement rules of each piece |
@@ -32,11 +32,13 @@ If it still can't connect, it asks in the console:
 | 5 | Square outside the board / wrong format |
 | 6 | The piece can't move like that |
 | 7 | Source and target are the same square |
+| 8 | Checkmate - the game is over |
 
 ## What works
 - [x] All the pieces move and eat correctly (the pawn: one step, two from the start, eats diagonally)
 - [x] Check (code 1), and a player can't put himself in check (code 4)
+- [x] Bonus: checkmate (code 8) - check, and the other player has no legal move
 - [x] On Linux (GitHub tests) only the answer codes are printed
 
-The bonuses (checkmate, castling, en passant, promotion) are not part of this version.
+The other bonuses (castling, en passant, promotion) are not part of this version.
 # chess_daniel_anael

@@ -6,7 +6,7 @@
 #include <chrono>
 #include <fstream>
 
-#define QUIT "quit"
+using namespace std;
 
 void playWithGraphics(Game& game, Pipe& pipe);
 
@@ -19,34 +19,34 @@ int main()
 {
 	Game game;
 	Pipe pipe;
-	bool isConnected = pipe.connect(); // on Linux this is always true
+	bool isConnected = pipe.connect(); // on Linux it's always true
 
-// everything that is only for Windows is inside #ifdef _WIN32,
-// because the tests on GitHub run on Linux and expect only the codes
+// the tests on GitHub run on Linux and want to see only the codes,
+// so everything else is only for Windows
 #ifdef _WIN32
-	// the graphics are not open - open them and wait a bit
+	// the graphics are closed - open them and wait a bit
 	if (!isConnected && openGraphics())
 	{
-		std::cout << "Opening chessGraphics.exe..." << std::endl;
+		cout << "Opening chessGraphics.exe..." << endl;
 
-		for (int i = 0; i < 20 && !isConnected; i++) // up to 10 seconds
+		for (int i = 0; i < 20 && !isConnected; i++) // 20 * 0.5 sec = 10 sec
 		{
-			std::this_thread::sleep_for(std::chrono::milliseconds(500));
+			this_thread::sleep_for(chrono::milliseconds(500));
 			isConnected = pipe.connect();
 		}
 	}
 
-	std::string answer;
+	string answer;
 	while (!isConnected)
 	{
-		std::cout << "Can't connect to the graphics" << std::endl;
-		std::cout << "0 - try again, 1 - exit, 2 - play in the console" << std::endl;
-		std::cin >> answer;
+		cout << "Can't connect to the graphics" << endl;
+		cout << "0 - try again, 1 - exit, 2 - play in the console" << endl;
+		cin >> answer;
 
 		if (answer == "0")
 		{
-			std::cout << "Trying to connect again..." << std::endl;
-			std::this_thread::sleep_for(std::chrono::milliseconds(5000));
+			cout << "Trying to connect again..." << endl;
+			this_thread::sleep_for(chrono::milliseconds(5000));
 			isConnected = pipe.connect();
 		}
 		else if (answer == "2")
@@ -67,21 +67,21 @@ int main()
 	return 0;
 }
 
-// Sends the board, then answers every move until "quit"
+// send the board, then answer every move until "quit"
 void playWithGraphics(Game& game, Pipe& pipe)
 {
 	char msgToGraphics[BUFFER_SIZE] = { 0 };
 
 #ifdef _WIN32
-	// the graphics need the starting board (the tests don't want it)
+	// the graphics need the board at the start (the tests don't)
 	strcpy_s(msgToGraphics, game.getBoardString().c_str());
 	pipe.sendMessageToGraphics(msgToGraphics);
 #endif
 
-	std::string msgFromGraphics = pipe.getMessageFromGraphics();
+	string msgFromGraphics = pipe.getMessageFromGraphics();
 
-	// empty = the input ended or the graphics were closed
-	while (msgFromGraphics != QUIT && msgFromGraphics != "")
+	// "" = the input ended / the graphics were closed
+	while (msgFromGraphics != "quit" && msgFromGraphics != "")
 	{
 		msgToGraphics[0] = game.handleMove(msgFromGraphics);
 		msgToGraphics[1] = '\0';
@@ -89,6 +89,10 @@ void playWithGraphics(Game& game, Pipe& pipe)
 
 #ifdef _WIN32
 		game.printBoard();
+		if (game.isOver())
+		{
+			cout << "Checkmate!" << endl;
+		}
 #endif
 
 		msgFromGraphics = pipe.getMessageFromGraphics();
@@ -96,18 +100,18 @@ void playWithGraphics(Game& game, Pipe& pipe)
 }
 
 #ifdef _WIN32
-// Opens chessGraphics.exe. Returns false if we can't find it
+// opens chessGraphics.exe, false if we didn't find it
 bool openGraphics()
 {
-	// from Visual Studio we run in the project folder
-	if (std::ifstream("chessGraphics.exe"))
+	// from Visual Studio we are in the project folder
+	if (ifstream("chessGraphics.exe"))
 	{
 		system("start \"\" chessGraphics.exe");
 		return true;
 	}
 
-	// if Chess.exe is run from x64\Debug, the graphics are two folders up
-	if (std::ifstream("..\\..\\chessGraphics.exe"))
+	// running Chess.exe from x64\Debug - the graphics are 2 folders up
+	if (ifstream("..\\..\\chessGraphics.exe"))
 	{
 		system("start \"\" /D ..\\.. chessGraphics.exe");
 		return true;
@@ -116,19 +120,25 @@ bool openGraphics()
 	return false;
 }
 
-// Playing without the graphics - this is how we tested at the start
+// without the graphics - this is how we tested at the start
 void playInConsole(Game& game)
 {
-	std::string move;
+	string move;
 
 	game.printBoard();
-	std::cout << "Move (e.g. e2e4, quit to exit): ";
+	cout << "Move (like e2e4, quit to exit): ";
 
-	while (std::cin >> move && move != QUIT)
+	while (cin >> move && move != "quit")
 	{
-		std::cout << game.handleMove(move) << std::endl;
+		cout << game.handleMove(move) << endl;
 		game.printBoard();
-		std::cout << "Move (e.g. e2e4, quit to exit): ";
+
+		if (game.isOver())
+		{
+			cout << "Checkmate!" << endl;
+			return;
+		}
+		cout << "Move (like e2e4, quit to exit): ";
 	}
 }
 #endif

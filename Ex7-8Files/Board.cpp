@@ -8,10 +8,12 @@
 #include <iostream>
 #include <cctype>
 
+using namespace std;
+
 #define EMPTY_SQUARE '#'
 
-// layout = 64 letters, from a8 (top left) to h1 (bottom right)
-Board::Board(const std::string& layout)
+// layout = 64 letters, from a8 (top left) to h1
+Board::Board(const string& layout)
 {
 	for (int y = 0; y < BOARD_SIZE; y++)
 	{
@@ -34,7 +36,7 @@ Board::~Board()
 	}
 }
 
-// Returns nullptr if the square is empty or outside the board
+// nullptr if the square is empty or not on the board
 Piece* Board::getPiece(int x, int y) const
 {
 	if (!isInside(x, y))
@@ -70,7 +72,7 @@ void Board::putPiece(Piece* piece, int x, int y)
 	}
 }
 
-// Used by the rook, the bishop and the queen
+// for the rook, the bishop and the queen
 bool Board::isPathClear(int srcX, int srcY, int dstX, int dstY) const
 {
 	// which way to walk: -1, 0 or 1
@@ -99,7 +101,7 @@ bool Board::isPathClear(int srcX, int srcY, int dstX, int dstY) const
 	return true;
 }
 
-// Does any piece of this color attack the square?
+// does any piece of this color attack (x, y)?
 bool Board::isSquareAttacked(int x, int y, bool byWhite) const
 {
 	for (int row = 0; row < BOARD_SIZE; row++)
@@ -126,7 +128,7 @@ bool Board::isSquareAttacked(int x, int y, bool byWhite) const
 	return false;
 }
 
-// Finds the king and checks if the other side attacks it
+// find the king and check if the other side attacks it
 bool Board::isInCheck(bool white) const
 {
 	char king = white ? 'K' : 'k';
@@ -145,10 +147,10 @@ bool Board::isInCheck(bool white) const
 	return false; // no king on the board
 }
 
-// The board as 64 letters (like the protocol)
-std::string Board::toString() const
+// the board as 64 letters, like in the protocol
+string Board::toString() const
 {
-	std::string result = "";
+	string result = "";
 
 	for (int y = 0; y < BOARD_SIZE; y++)
 	{
@@ -168,22 +170,22 @@ std::string Board::toString() const
 	return result;
 }
 
-// For debugging in the console
+// prints the board (for debugging)
 void Board::print() const
 {
-	std::string layout = toString();
+	string layout = toString();
 
-	std::cout << std::endl;
+	cout << endl;
 	for (int y = 0; y < BOARD_SIZE; y++)
 	{
-		std::cout << BOARD_SIZE - y << "  ";
+		cout << BOARD_SIZE - y << "  ";
 		for (int x = 0; x < BOARD_SIZE; x++)
 		{
-			std::cout << layout[y * BOARD_SIZE + x] << ' ';
+			cout << layout[y * BOARD_SIZE + x] << ' ';
 		}
-		std::cout << std::endl;
+		cout << endl;
 	}
-	std::cout << "   a b c d e f g h" << std::endl << std::endl;
+	cout << "   a b c d e f g h" << endl << endl;
 }
 
 bool Board::isInside(int x, int y)
@@ -191,7 +193,7 @@ bool Board::isInside(int x, int y)
 	return x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
 }
 
-// Makes the right piece from a letter of the protocol
+// makes a piece from its letter
 Piece* Board::createPiece(char type, int x, int y)
 {
 	switch (tolower(type))

@@ -1,16 +1,18 @@
 #include "Game.h"
 
-// The first 64 letters are the board, the last one says who starts
-Game::Game(const std::string& layout) : _board(layout.substr(0, BOARD_SIZE * BOARD_SIZE))
+using namespace std;
+
+// first 64 letters = the board, letter 65 = who starts
+Game::Game(const string& layout) : _board(layout.substr(0, BOARD_SIZE * BOARD_SIZE))
 {
 	_isWhiteTurn = (layout[BOARD_SIZE * BOARD_SIZE] == '0');
+	_isOver = false;
 }
 
-char Game::handleMove(const std::string& move)
+char Game::handleMove(const string& move)
 {
 	int srcX = 0, srcY = 0, dstX = 0, dstY = 0;
 
-	// the move must look like "e2e4", with both squares on the board
 	if (move.length() != 4)
 	{
 		return INVALID_INDEX;
@@ -29,15 +31,22 @@ char Game::handleMove(const std::string& move)
 	_board.movePiece(srcX, srcY, dstX, dstY);
 	_isWhiteTurn = !_isWhiteTurn;
 
-	// now it's the other player's turn - is he in check?
+	// now it's the other player's turn
 	if (_board.isInCheck(_isWhiteTurn))
 	{
+		// in check and there is no move that saves him = mate
+		if (!hasLegalMove())
+		{
+			_isOver = true;
+			return CHECKMATE;
+		}
 		return CHECK;
 	}
+
 	return VALID;
 }
 
-// All the checks, in the order of the codes. Doesn't make the move
+// checks the move but doesn't make it
 char Game::checkMove(int srcX, int srcY, int dstX, int dstY)
 {
 	if (srcX == dstX && srcY == dstY)
@@ -57,7 +66,7 @@ char Game::checkMove(int srcX, int srcY, int dstX, int dstY)
 		return OWN_PIECE_IN_TARGET;
 	}
 
-	// polymorphism - every piece knows how it moves
+	// every piece checks its own moves
 	if (!piece->isValidMove(dstX, dstY, _board))
 	{
 		return ILLEGAL_MOVE;
@@ -71,7 +80,7 @@ char Game::checkMove(int srcX, int srcY, int dstX, int dstY)
 	return VALID;
 }
 
-// Makes the move for a second, checks our king, and puts everything back
+// we do the move for a second, look at our king and undo it
 bool Game::leavesKingInCheck(int srcX, int srcY, int dstX, int dstY)
 {
 	Piece* eaten = _board.takePiece(dstX, dstY);
@@ -80,7 +89,7 @@ bool Game::leavesKingInCheck(int srcX, int srcY, int dstX, int dstY)
 
 	bool inCheck = _board.isInCheck(_isWhiteTurn);
 
-	// back to how it was
+	// undo
 	_board.takePiece(dstX, dstY);
 	_board.putPiece(piece, srcX, srcY);
 	_board.putPiece(eaten, dstX, dstY);
@@ -88,8 +97,36 @@ bool Game::leavesKingInCheck(int srcX, int srcY, int dstX, int dstY)
 	return inCheck;
 }
 
-// The board + whose turn it is, like the protocol
-std::string Game::getBoardString() const
+// tries every piece of the current player to every square
+bool Game::hasLegalMove()
+{
+	for (int srcY = 0; srcY < BOARD_SIZE; srcY++)
+	{
+		for (int srcX = 0; srcX < BOARD_SIZE; srcX++)
+		{
+			Piece* piece = _board.getPiece(srcX, srcY);
+			if (piece == nullptr || piece->isWhite() != _isWhiteTurn)
+			{
+				continue;
+			}
+
+			for (int dstY = 0; dstY < BOARD_SIZE; dstY++)
+			{
+				for (int dstX = 0; dstX < BOARD_SIZE; dstX++)
+				{
+					if (checkMove(srcX, srcY, dstX, dstY) == VALID)
+					{
+						return true; // found one, no need to keep looking
+					}
+				}
+			}
+		}
+	}
+
+	return false;
+}
+
+string Game::getBoardString() const
 {
 	if (_isWhiteTurn)
 	{
@@ -103,11 +140,16 @@ void Game::printBoard() const
 	_board.print();
 }
 
+bool Game::isOver() const
+{
+	return _isOver;
+}
+
 // "e2" -> x = 4, y = 6
 bool Game::parseSquare(char file, char rank, int& x, int& y)
 {
 	x = file - 'a';
-	y = BOARD_SIZE - (rank - '0'); // rank 8 is row 0
+	y = BOARD_SIZE - (rank - '0'); // rank 8 is the top row (0)
 
 	return Board::isInside(x, y);
 }
