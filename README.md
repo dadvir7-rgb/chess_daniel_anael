@@ -39,3 +39,4 @@ If it still can't connect, it asks in the console:
 - [x] On Linux (GitHub tests) only the answer codes are printed
 
 The bonuses (checkmate, castling, en passant, promotion) are not part of this version.
+# chess_daniel_anael
