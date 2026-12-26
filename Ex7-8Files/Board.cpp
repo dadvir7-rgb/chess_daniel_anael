@@ -12,7 +12,8 @@ using namespace std;
 
 #define EMPTY_SQUARE '#'
 
-// layout = 64 letters, from a8 (top left) to h1
+// layout is the 64 letters from the protocol.
+// it starts at a8 (top left) and ends at h1
 Board::Board(const string& layout)
 {
 	for (int y = 0; y < BOARD_SIZE; y++)
@@ -36,7 +37,8 @@ Board::~Board()
 	}
 }
 
-// nullptr if the square is empty or not on the board
+// gives back nullptr if the square is empty,
+// and also if someone asks about a square outside the board
 Piece* Board::getPiece(int x, int y) const
 {
 	if (!isInside(x, y))
@@ -51,7 +53,7 @@ void Board::movePiece(int srcX, int srcY, int dstX, int dstY)
 	Piece* piece = takePiece(srcX, srcY);
 	Piece* eaten = takePiece(dstX, dstY);
 
-	delete eaten; // nothing happens if the target was empty
+	delete eaten; // if the target was empty it's nullptr, and delete does nothing
 	putPiece(piece, dstX, dstY);
 }
 
@@ -72,10 +74,11 @@ void Board::putPiece(Piece* piece, int x, int y)
 	}
 }
 
-// for the rook, the bishop and the queen
+// the rook, the bishop and the queen all use this one,
+// so we wrote it once here instead of 3 times
 bool Board::isPathClear(int srcX, int srcY, int dstX, int dstY) const
 {
-	// which way to walk: -1, 0 or 1
+	// which way do we walk? -1, 0 or 1 on each side
 	int stepX = 0;
 	int stepY = 0;
 
@@ -87,7 +90,8 @@ bool Board::isPathClear(int srcX, int srcY, int dstX, int dstY) const
 	int x = srcX + stepX;
 	int y = srcY + stepY;
 
-	// stop before the target - there can be an enemy there
+	// we stop one square before the target,
+	// because the target is allowed to have an enemy on it
 	while (x != dstX || y != dstY)
 	{
 		if (_squares[y][x] != nullptr)
@@ -101,7 +105,8 @@ bool Board::isPathClear(int srcX, int srcY, int dstX, int dstY) const
 	return true;
 }
 
-// does any piece of this color attack (x, y)?
+// can any piece of this color eat on (x, y)?
+// we use it to know if a king is in check
 bool Board::isSquareAttacked(int x, int y, bool byWhite) const
 {
 	for (int row = 0; row < BOARD_SIZE; row++)
@@ -116,7 +121,7 @@ bool Board::isSquareAttacked(int x, int y, bool byWhite) const
 			}
 			if (col == x && row == y)
 			{
-				continue; // a piece doesn't attack its own square
+				continue; // a piece can't attack the square it stands on
 			}
 			if (piece->canAttack(x, y, *this))
 			{
@@ -128,7 +133,8 @@ bool Board::isSquareAttacked(int x, int y, bool byWhite) const
 	return false;
 }
 
-// find the king and check if the other side attacks it
+// first we look for the king,
+// then we ask if the other color attacks his square
 bool Board::isInCheck(bool white) const
 {
 	char king = white ? 'K' : 'k';
@@ -144,10 +150,10 @@ bool Board::isInCheck(bool white) const
 		}
 	}
 
-	return false; // no king on the board
+	return false; // no king? can happen in our tests, so no check
 }
 
-// the board as 64 letters, like in the protocol
+// turns the board back into 64 letters, same as the protocol
 string Board::toString() const
 {
 	string result = "";
@@ -170,7 +176,8 @@ string Board::toString() const
 	return result;
 }
 
-// prints the board (for debugging)
+// prints the board in the black window.
+// it helped us a lot when something didn't work
 void Board::print() const
 {
 	string layout = toString();
@@ -193,7 +200,8 @@ bool Board::isInside(int x, int y)
 	return x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
 }
 
-// makes a piece from its letter
+// gets a letter and makes the right piece.
+// want a new piece? just add a case here
 Piece* Board::createPiece(char type, int x, int y)
 {
 	switch (tolower(type))
@@ -211,6 +219,6 @@ Piece* Board::createPiece(char type, int x, int y)
 	case 'p':
 		return new Pawn(type, x, y);
 	default:
-		return nullptr; // '#' = empty square
+		return nullptr; // '#' means an empty square
 	}
 }

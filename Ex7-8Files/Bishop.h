@@ -1,7 +1,7 @@
 #pragma once
 #include "Piece.h"
 
-// Bishop - 'B' / 'b'
+// the bishop - 'B' for white, 'b' for black
 class Bishop : public Piece
 {
 public:

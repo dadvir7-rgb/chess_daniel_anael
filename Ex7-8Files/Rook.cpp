@@ -5,7 +5,8 @@ Rook::Rook(char type, int x, int y) : Piece(type, x, y)
 {
 }
 
-// Straight line (same row or same column), and nothing in the way
+// straight line - same row or same column,
+// and nothing is allowed to stand in the way
 bool Rook::isValidMove(int x, int y, const Board& board) const
 {
 	if (x != _x && y != _y)

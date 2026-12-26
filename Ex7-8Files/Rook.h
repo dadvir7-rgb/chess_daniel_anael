@@ -1,7 +1,7 @@
 #pragma once
 #include "Piece.h"
 
-// Rook - 'R' / 'r'
+// the rook - 'R' for white, 'r' for black
 class Rook : public Piece
 {
 public:

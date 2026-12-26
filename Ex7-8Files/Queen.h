@@ -1,7 +1,7 @@
 #pragma once
 #include "Piece.h"
 
-// Queen - 'Q' / 'q'
+// the queen - 'Q' for white, 'q' for black
 class Queen : public Piece
 {
 public:

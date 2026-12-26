@@ -1,7 +1,7 @@
 #pragma once
 #include "Piece.h"
 
-// Pawn - 'P' / 'p'
+// the pawn - 'P' for white, 'p' for black
 class Pawn : public Piece
 {
 public:
@@ -9,7 +9,8 @@ public:
 
 	bool isValidMove(int x, int y, const Board& board) const override;
 
-	// a pawn moves forward but eats diagonally, so it needs its own version
+	// the pawn moves forward but eats diagonally,
+	// so it needs its own canAttack
 	bool canAttack(int x, int y, const Board& board) const override;
 
 private:

@@ -2,10 +2,11 @@
 #include <string>
 #include "Board.h"
 
-// the starting board. the last letter is whose turn it is (0 = white)
+// the board at the start of the game.
+// the last letter is whose turn it is (0 = white)
 #define START_LAYOUT "rnbqkbnrpppppppp################################PPPPPPPPRNBQKBNR0"
 
-// answer codes for the graphics
+// the codes we send back to the graphics
 #define VALID '0'
 #define CHECK '1'
 #define NO_PIECE_IN_SOURCE '2'
@@ -21,7 +22,7 @@ class Game
 public:
 	Game(const std::string& layout = START_LAYOUT);
 
-	// gets a move like "e2e4" and returns the code
+	// gets a move like "e2e4", makes it if it's ok, and returns the code
 	char handleMove(const std::string& move);
 
 	std::string getBoardString() const;
@@ -31,7 +32,7 @@ public:
 private:
 	Board _board;
 	bool _isWhiteTurn;
-	bool _isOver; // true after checkmate
+	bool _isOver; // becomes true after mate
 
 	char checkMove(int srcX, int srcY, int dstX, int dstY);
 	bool leavesKingInCheck(int srcX, int srcY, int dstX, int dstY);

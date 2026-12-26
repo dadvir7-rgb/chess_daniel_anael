@@ -6,7 +6,7 @@ Queen::Queen(char type, int x, int y) : Piece(type, x, y)
 {
 }
 
-// Like a rook or like a bishop
+// the queen is just a rook and a bishop together
 bool Queen::isValidMove(int x, int y, const Board& board) const
 {
 	bool straight = (x == _x || y == _y);

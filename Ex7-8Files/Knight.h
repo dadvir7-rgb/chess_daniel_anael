@@ -1,7 +1,7 @@
 #pragma once
 #include "Piece.h"
 
-// Knight - 'N' / 'n' (K is taken by the king)
+// the knight - 'N' / 'n' (not K, because K is the king)
 class Knight : public Piece
 {
 public:
